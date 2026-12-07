@@ -593,7 +593,6 @@ export default function App() {
               </div>
             )}
           </div>
-          </div>
 
           <div className="status-pill">
             <span>{displayWx?.temp_c != null ? `${displayWx.temp_c}°C` : '—'}</span>
