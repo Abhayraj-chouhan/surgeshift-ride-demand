@@ -68,6 +68,8 @@ export default function App() {
   const [dispatchedZones, setDispatchedZones] = useState({})
   const [recenterNonce, setRecenterNonce] = useState(0)
   const [searchQuery, setSearchQuery] = useState('')
+  const [headerSearchQuery, setHeaderSearchQuery] = useState('')
+  const [headerSearchOpen, setHeaderSearchOpen] = useState(false)
   const [focusTrigger, setFocusTrigger] = useState({ zoneId: null, nonce: 0 })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -326,6 +328,20 @@ export default function App() {
       .slice(0, 8)
   }, [searchQuery, effectivePayload])
 
+  const headerSearchMatches = useMemo(() => {
+    const q = headerSearchQuery.trim().toLowerCase()
+    if (!q || !effectivePayload?.zones) return []
+    return effectivePayload.zones
+      .filter(
+        (z) =>
+          z.zone_name.toLowerCase().includes(q) ||
+          String(z.zone_id) === q ||
+          `#${z.zone_id}`.includes(q) ||
+          z.borough.toLowerCase().includes(q)
+      )
+      .slice(0, 6)
+  }, [headerSearchQuery, effectivePayload])
+
   const selectAndFocusZone = useCallback((zoneId) => {
     setSelectedZoneId(zoneId)
     setFocusTrigger((prev) => ({ zoneId, nonce: prev.nonce + 1 }))
@@ -489,6 +505,94 @@ export default function App() {
               </span>
             </div>
           )}
+
+          {/* Header Search */}
+          <div style={{ position: 'relative' }}>
+            <input
+              type="text"
+              className="search-input"
+              style={{
+                width: 180,
+                padding: '6px 10px',
+                fontSize: 12,
+                borderRadius: 8,
+              }}
+              placeholder={`Search ${city === 'nyc' ? 'zone' : 'ward'}...`}
+              value={headerSearchQuery}
+              onChange={(e) => setHeaderSearchQuery(e.target.value)}
+              onFocus={() => setHeaderSearchOpen(true)}
+              onBlur={() => setTimeout(() => setHeaderSearchOpen(false), 200)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && headerSearchMatches.length > 0) {
+                  selectAndFocusZone(headerSearchMatches[0].zone_id)
+                  setHeaderSearchQuery('')
+                  setHeaderSearchOpen(false)
+                } else if (e.key === 'Escape') {
+                  setHeaderSearchQuery('')
+                  setHeaderSearchOpen(false)
+                }
+              }}
+            />
+            {headerSearchOpen && headerSearchQuery && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '100%',
+                  right: 0,
+                  width: 280,
+                  maxHeight: 280,
+                  overflowY: 'auto',
+                  background: 'var(--panel)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 8,
+                  marginTop: 4,
+                  padding: 4,
+                  zIndex: 100,
+                  boxShadow: '0 8px 20px rgba(0,0,0,0.4)',
+                }}
+              >
+                {headerSearchMatches.length === 0 ? (
+                  <div style={{ fontSize: 12, color: 'var(--muted)', padding: '8px' }}>
+                    No results found
+                  </div>
+                ) : (
+                  headerSearchMatches.map((z) => (
+                    <div
+                      key={z.zone_id}
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 6,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        fontSize: 12,
+                      }}
+                      onMouseDown={() => {
+                        selectAndFocusZone(z.zone_id)
+                        setHeaderSearchQuery('')
+                        setHeaderSearchOpen(false)
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--panel-alt)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 600 }}>
+                          #{z.zone_id} {z.zone_name}
+                        </div>
+                        <div style={{ fontSize: 10, color: 'var(--muted)' }}>
+                          {z.borough}
+                        </div>
+                      </div>
+                      <b style={{ color: getSurgeColor(z.point_surge) }}>
+                        {z.point_surge.toFixed(2)}x
+                      </b>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
           </div>
 
           <div className="status-pill">

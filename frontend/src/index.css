@@ -1255,6 +1255,11 @@ select {
   .brand span {
     display: block;
   }
+
+  /* Hide header search on mobile, use sidebar search instead */
+  .topbar input.search-input[placeholder*='Search'] {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
