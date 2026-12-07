@@ -700,6 +700,11 @@ def _format_response(
     }
 
 
+@app.get("/")
+def root() -> Dict[str, str]:
+    return {"message": "SurgeShift API", "docs": "/docs", "health": "/health"}
+
+
 @app.get("/health")
 def health() -> Dict[str, Any]:
     live_wx = fetch_indore_live_weather()
