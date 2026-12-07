@@ -42,9 +42,15 @@ export default function SurgeMap({
     }).addTo(map)
 
     mapRef.current = map
-    setTimeout(() => map.invalidateSize(), 100)
+    setTimeout(() => map.invalidateSize(), 200)
+
+    const resizeObserver = new ResizeObserver(() => {
+      setTimeout(() => map.invalidateSize(), 100)
+    })
+    resizeObserver.observe(containerRef.current)
 
     return () => {
+      resizeObserver.disconnect()
       map.remove()
       mapRef.current = null
       layerRef.current = null

@@ -245,31 +245,33 @@ body,
   grid-template-columns: 1fr;
   gap: 16px;
   min-height: 440px;
+  width: 100%;
 }
 
 @media (min-width: 1024px) {
   .map-inspector-grid {
-    grid-template-columns: repeat(12, 1fr);
-  }
-  .map-container-new {
-    grid-column: span 8;
-  }
-  .inspector-card {
-    grid-column: span 4;
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
   }
 }
 
 .map-container-new {
-  height: 480px;
-  min-height: 480px;
+  width: 100% !important;
+  height: 500px !important;
+  min-height: 500px !important;
   border-radius: 12px;
   overflow: hidden;
+  position: relative;
+}
+
+.map-container-new .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
 }
 
 @media (max-width: 767px) {
   .map-container-new {
-    height: 300px;
-    min-height: 300px;
+    height: 300px !important;
+    min-height: 300px !important;
   }
 }
 
@@ -709,9 +711,9 @@ select {
 
 .legend-box {
   position: absolute;
-  bottom: 20px;
-  left: 14px;
-  z-index: 500;
+  bottom: 16px;
+  left: 16px;
+  z-index: 1000;
   background: rgba(17, 24, 39, 0.92);
   backdrop-filter: blur(8px);
   border: 1px solid var(--border);
