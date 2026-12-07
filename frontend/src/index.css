@@ -1131,19 +1131,221 @@ select {
   .main-grid {
     grid-template-columns: 1fr;
   }
+
   .sidebar {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    border-right: none;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 30;
     display: none;
   }
-  .topbar {
-    padding: 0 16px;
+
+  .sidebar-overlay.open {
+    display: block;
   }
+
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .brand h1 {
+    font-size: 16px;
+  }
+
+  .city-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .status-pill {
+    display: none;
+  }
+
+  .main-content {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .kpi-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .kpi-card {
+    padding: 12px;
+  }
+
+  .kpi-card .kpi-value {
+    font-size: 20px;
+  }
+
+  .map-inspector-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 300px auto;
+    gap: 12px;
+  }
+
+  .map-container-new {
+    min-height: 300px;
+  }
+
+  .inspector-card {
+    min-height: auto;
+  }
+
+  .horizon-cards-new {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .h-card-new {
+    padding: 12px;
+  }
+
+  .h-card-new .h-value {
+    font-size: 18px;
+  }
+
+  .chart-section {
+    padding: 16px;
+    min-height: 280px;
+  }
+
+  .control-block,
+  .time-control-block {
+    padding: 12px;
+  }
+
+  input[type='range'] {
+    height: 8px;
+  }
+
+  select,
+  .search-input {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .preset-btn,
+  .nudge-btn {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .brand span {
+    display: block;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    height: 56px;
+    padding: 0 10px;
+  }
+
+  .brand-badge {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .brand h1 {
+    font-size: 14px;
+  }
+
+  .city-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .main-grid {
+    height: calc(100vh - 56px);
+  }
+
+  .sidebar {
+    top: 56px;
+  }
+
+  .sidebar-overlay {
+    top: 56px;
+  }
+
+  .main-content {
+    padding: 12px;
+    gap: 12px;
+  }
+
   .kpi-strip {
     grid-template-columns: 1fr;
   }
+
+  .kpi-card .kpi-value {
+    font-size: 18px;
+  }
+
+  .map-inspector-grid {
+    grid-template-rows: 250px auto;
+  }
+
+  .map-container-new {
+    min-height: 250px;
+  }
+
   .horizon-cards-new {
     grid-template-columns: 1fr;
   }
-  .brand span {
-    display: block;
+
+  .h-card-new .h-value {
+    font-size: 16px;
+  }
+
+  .chart-section {
+    min-height: 240px;
+    padding: 12px;
+  }
+
+  .control-block-title {
+    font-size: 11px;
+  }
+}
+
+/* Mobile menu button */
+.mobile-menu-btn {
+  display: none;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+@media (max-width: 768px) {
+  .mobile-menu-btn {
+    display: flex;
   }
 }

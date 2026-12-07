@@ -71,6 +71,7 @@ export default function App() {
   const [focusTrigger, setFocusTrigger] = useState({ zoneId: null, nonce: 0 })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
   useEffect(() => {
     fetch(`${API_BASE}/health`)
@@ -409,11 +410,19 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand">
-          <div className="brand-badge">SS</div>
-          <div>
-            <h1>SurgeShift ML</h1>
-            <span>Zero-Shot Spatiotemporal Surge Forecasting &amp; Dispatch</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            className="mobile-menu-btn"
+            onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
+          >
+            {mobileSidebarOpen ? '✕' : '☰'}
+          </button>
+          <div className="brand">
+            <div className="brand-badge">SS</div>
+            <div>
+              <h1>SurgeShift ML</h1>
+              <span>Zero-Shot Spatiotemporal Surge Forecasting &amp; Dispatch</span>
+            </div>
           </div>
         </div>
 
@@ -473,6 +482,15 @@ export default function App() {
             </span>
           </div>
 
+          {displayWx && (
+            <div className="status-pill">
+              <span>
+                {displayWx.temp_c != null ? `${displayWx.temp_c}°C` : '—'} • {displayWx.weather_condition || 'Live'}
+              </span>
+            </div>
+          )}
+          </div>
+
           <div className="status-pill">
             <span>{displayWx?.temp_c != null ? `${displayWx.temp_c}°C` : '—'}</span>
             <span>{displayWx?.weather_condition || 'Live'}</span>
@@ -486,7 +504,21 @@ export default function App() {
         <HistoricalTrends history={historyData} loading={historyLoading} />
       ) : (
         <main className="main-grid">
-          <aside className="sidebar" style={{ width: '300px' }}>
+          <div
+            className={`sidebar-overlay ${mobileSidebarOpen ? 'open' : ''}`}
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+          <aside
+            className={`sidebar ${mobileSidebarOpen ? 'open' : ''}`}
+            style={{ width: '300px' }}
+          >
+            <button
+              className="mobile-menu-btn"
+              style={{ alignSelf: 'flex-end', marginBottom: 12 }}
+              onClick={() => setMobileSidebarOpen(false)}
+            >
+              ✕
+            </button>
             {/* Time & Horizon Controls */}
             <div className="control-block time-control-block">
               <h3 className="control-block-title">Time & Horizon</h3>
