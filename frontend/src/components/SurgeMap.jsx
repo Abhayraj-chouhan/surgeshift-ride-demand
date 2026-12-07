@@ -157,5 +157,5 @@ export default function SurgeMap({
     }
   }, [geojson, geojsonCity, colorMode, dispatchMode, selectedZoneId, onSelectZone, recenterNonce, focusTrigger])
 
-  return <div ref={containerRef} className="map-container" />
+  return <div ref={containerRef} className="map-container-new" />
 }

@@ -260,9 +260,17 @@ body,
 }
 
 .map-container-new {
-  min-height: 440px;
+  height: 480px;
+  min-height: 480px;
   border-radius: 12px;
   overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .map-container-new {
+    height: 300px;
+    min-height: 300px;
+  }
 }
 
 .inspector-card {
