@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: surgeshift-api
+    name: surgeshift-nde
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
@@ -13,4 +13,4 @@ services:
     publishDir: frontend/dist
     envVars:
       - key: VITE_API_URL
-        value: https://surgeshift-api.onrender.com
+        value: https://surgeshift-nde.onrender.com
