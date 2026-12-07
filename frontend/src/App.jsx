@@ -417,28 +417,28 @@ export default function App() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <div className="city-switcher">
-            <button
-              className={`city-btn ${viewMode === 'map' ? 'active' : ''}`}
-              onClick={() => setViewMode('map')}
-            >
-              Live Forecast &amp; Ops
-            </button>
-            <button
-              className={`city-btn ${viewMode === 'history' ? 'active' : ''}`}
-              onClick={() => setViewMode('history')}
-            >
-              Historical Trends
-            </button>
-            <button
-              className={`city-btn ${viewMode === 'ml' ? 'active' : ''}`}
-              onClick={() => setViewMode('ml')}
-            >
-              Model Performance &amp; Zero-Shot
-            </button>
-          </div>
+        <div className="city-switcher">
+          <button
+            className={`city-btn ${viewMode === 'map' ? 'active' : ''}`}
+            onClick={() => setViewMode('map')}
+          >
+            Live Forecast &amp; Ops
+          </button>
+          <button
+            className={`city-btn ${viewMode === 'history' ? 'active' : ''}`}
+            onClick={() => setViewMode('history')}
+          >
+            Historical Trends
+          </button>
+          <button
+            className={`city-btn ${viewMode === 'ml' ? 'active' : ''}`}
+            onClick={() => setViewMode('ml')}
+          >
+            Model Performance
+          </button>
+        </div>
 
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <div className="city-switcher">
             <button
               className={`city-btn ${city === 'nyc' ? 'active' : ''}`}
@@ -458,20 +458,25 @@ export default function App() {
                 setCity('indore')
               }}
             >
-              Indore 85 Wards (Zero-Shot)
+              Indore 85 Wards
             </button>
           </div>
-        </div>
 
-        <div className="status-pill">
-          <span className={`dot ${loading ? 'loading' : ''}`} />
-          <span>
-            {loading
-              ? 'Forecasting...'
-              : error
-                ? error
-                : `${summary?.zone_count || 0} zones • ${freshness?.transfer_mode || 'LightGBM'}`}
-          </span>
+          <div className="status-pill">
+            <span className={`dot ${loading ? 'loading' : ''}`} />
+            <span>
+              {loading
+                ? 'Forecasting...'
+                : error
+                  ? error
+                  : `${summary?.zone_count || 0} zones • ${freshness?.transfer_mode || 'LightGBM'}`}
+            </span>
+          </div>
+
+          <div className="status-pill">
+            <span>{displayWx?.temp_c != null ? `${displayWx.temp_c}°C` : '—'}</span>
+            <span>{displayWx?.weather_condition || 'Live'}</span>
+          </div>
         </div>
       </header>
 
@@ -481,56 +486,66 @@ export default function App() {
         <HistoricalTrends history={historyData} loading={historyLoading} />
       ) : (
         <main className="main-grid">
-          <aside className="sidebar">
-            {/* #5 Live Weather Integration */}
-            <div className="card">
-              <h3 className="card-title">
-                <span>Live Open-Meteo Weather</span>
-                <span className="ops-badge ops-NORMAL">
-                  {displayWx?.weather_condition || 'Live'}
-                </span>
-              </h3>
-              <div className="wx-card-grid">
-                <div className="wx-stat">
-                  <span>Temp</span>
-                  <b>{displayWx?.temp_c != null ? `${displayWx.temp_c}°C` : '—'}</b>
+          <aside className="sidebar" style={{ width: '300px' }}>
+            {/* Time & Horizon Controls */}
+            <div className="control-block time-control-block">
+              <h3 className="control-block-title">Time & Horizon</h3>
+              <div className="control-group">
+                <div className="control-label">
+                  <span>Hour of Day</span>
+                  <span className="control-val" style={{ fontSize: 14, fontWeight: 700 }}>
+                    {String(hour).padStart(2, '0')}:00 IST
+                  </span>
                 </div>
-                <div className="wx-stat">
-                  <span>Rainfall</span>
-                  <b>{displayWx?.precip_mm != null ? `${displayWx.precip_mm} mm` : '—'}</b>
-                </div>
-                <div className="wx-stat">
-                  <span>Wind</span>
-                  <b>{displayWx?.wind_kmh != null ? `${displayWx.wind_kmh} km/h` : '—'}</b>
-                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="23"
+                  step="1"
+                  value={hour}
+                  onChange={(e) => setHour(Number(e.target.value))}
+                />
               </div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginTop: 8,
-                  fontSize: 11,
-                  color: 'var(--muted)',
-                }}
-              >
-                <span>Updated: {displayWx?.updated_at || '—'}</span>
-                <button
-                  className={`nudge-btn ${useLiveWeather ? 'dispatched' : ''}`}
-                  onClick={() => setUseLiveWeather((v) => !v)}
-                >
-                  {useLiveWeather ? 'Live Wx Active ✓' : 'Feed Live Wx'}
-                </button>
+              <div className="control-group">
+                <div className="control-label">
+                  <span>Target Date</span>
+                  {payload?.scenario?.is_holiday && (
+                    <span className="ops-badge ops-ZONE_BONUS">
+                      MP Holiday: {payload.scenario.holiday_name}
+                    </span>
+                  )}
+                </div>
+                <input
+                  type="date"
+                  className="search-input"
+                  value={targetDate}
+                  onChange={(e) => {
+                    const val = e.target.value
+                    setTargetDate(val)
+                    const parsed = new Date(`${val}T12:00:00`)
+                    if (!Number.isNaN(parsed.getTime())) {
+                      setDow((parsed.getDay() + 6) % 7)
+                    }
+                  }}
+                />
+              </div>
+              <div className="control-group">
+                <div className="control-label">
+                  <span>Day of Week</span>
+                </div>
+                <select value={dow} onChange={(e) => setDow(Number(e.target.value))}>
+                  {DAYS.map((name, idx) => (
+                    <option key={name} value={idx}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
-            <div className="card">
-              <h3 className="card-title">
-                <span>Simulation &amp; Controls</span>
-                <span>{city === 'nyc' ? 'NYC' : 'INDORE'}</span>
-              </h3>
-
-              {/* #3 Before vs After Dispatch Mode */}
+            {/* Dispatch & Map Mode */}
+            <div className="control-block">
+              <h3 className="control-block-title">Dispatch & Map Mode</h3>
               <div className="control-group">
                 <div className="control-label">
                   <span>Dispatch Simulation Mode</span>
@@ -563,7 +578,6 @@ export default function App() {
                   </button>
                 </div>
               </div>
-
               <div className="control-group">
                 <div className="control-label">
                   <span>Map Metric</span>
@@ -592,31 +606,11 @@ export default function App() {
                   </button>
                 </div>
               </div>
+            </div>
 
-              <div className="control-group">
-                <div className="control-label">
-                  <span>Target Date</span>
-                  {payload?.scenario?.is_holiday && (
-                    <span className="ops-badge ops-ZONE_BONUS">
-                      MP Holiday: {payload.scenario.holiday_name}
-                    </span>
-                  )}
-                </div>
-                <input
-                  type="date"
-                  className="search-input"
-                  value={targetDate}
-                  onChange={(e) => {
-                    const val = e.target.value
-                    setTargetDate(val)
-                    const parsed = new Date(`${val}T12:00:00`)
-                    if (!Number.isNaN(parsed.getTime())) {
-                      setDow((parsed.getDay() + 6) % 7)
-                    }
-                  }}
-                />
-              </div>
-
+            {/* Scenario & Event Simulation */}
+            <div className="control-block">
+              <h3 className="control-block-title">Scenario & Event Simulation</h3>
               {city === 'indore' && (
                 <div className="control-group">
                   <div className="control-label">
@@ -637,7 +631,6 @@ export default function App() {
                   </select>
                 </div>
               )}
-
               <div className="control-group">
                 <div className="control-label">
                   <span>Rain Intensity (mm/h)</span>
@@ -659,7 +652,6 @@ export default function App() {
                   }}
                 />
               </div>
-
               <div className="control-group">
                 <div className="control-label">
                   <span>Event / Momentum Surge</span>
@@ -674,38 +666,6 @@ export default function App() {
                   onChange={(e) => setEventBoost(Number(e.target.value))}
                 />
               </div>
-
-              <div className="control-group">
-                <div className="control-label">
-                  <span>Hour of Day</span>
-                  <span className="control-val">
-                    {String(hour).padStart(2, '0')}:00{' '}
-                    {[7, 8, 9, 17, 18, 19].includes(hour) ? '(Rush)' : ''}
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="23"
-                  step="1"
-                  value={hour}
-                  onChange={(e) => setHour(Number(e.target.value))}
-                />
-              </div>
-
-              <div className="control-group">
-                <div className="control-label">
-                  <span>Day of Week</span>
-                </div>
-                <select value={dow} onChange={(e) => setDow(Number(e.target.value))}>
-                  {DAYS.map((name, idx) => (
-                    <option key={name} value={idx}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
               <div className="control-group">
                 <div className="control-label">
                   <span>Temp Anomaly (vs 30d mean)</span>
@@ -725,19 +685,31 @@ export default function App() {
                   }}
                 />
               </div>
+              <div className="control-group">
+                <div className="control-label">
+                  <span>Live Weather Feed</span>
+                </div>
+                <button
+                  className={`nudge-btn ${useLiveWeather ? 'dispatched' : ''}`}
+                  onClick={() => setUseLiveWeather((v) => !v)}
+                >
+                  {useLiveWeather ? 'Live Wx Active ✓' : 'Feed Live Wx'}
+                </button>
+              </div>
             </div>
 
-            <div className="card">
-              <h3 className="card-title">Quick Indore &amp; Weather Scenarios</h3>
+            {/* Quick Scenarios */}
+            <div className="control-block">
+              <h3 className="control-block-title">Quick Scenarios</h3>
               <div className="preset-row">
                 <button className="preset-btn" onClick={() => applyPreset('it_rain')}>
-                  IT Office Rush + Rain
+                  IT Office + Rain
                 </button>
                 <button className="preset-btn" onClick={() => applyPreset('mall_weekend')}>
-                  Weekend Mall &amp; Chhappan
+                  Weekend Mall
                 </button>
                 <button className="preset-btn" onClick={() => applyPreset('sarafa_night')}>
-                  Late-Night Sarafa
+                  Sarafa Night
                 </button>
                 <button className="preset-btn" onClick={() => applyPreset('calm')}>
                   Calm Midday
@@ -751,104 +723,10 @@ export default function App() {
                 Sync Live Weather &amp; Today
               </button>
             </div>
-          </aside>
 
-          <div className="center-workspace">
-            <section className="map-stage">
-              <div className="map-overlay-top">
-                <div className="kpi-strip">
-                  <div className="kpi-chip">
-                    <span className="label">Mean Surge ({isAfter ? 'After' : 'Before'})</span>
-                    <span className="value">
-                      {displayedMeanSurge != null ? `${displayedMeanSurge.toFixed(2)}x` : '—'}
-                    </span>
-                  </div>
-                  <div className="kpi-chip">
-                    <span className="label">Peak Point Surge</span>
-                    <span
-                      className="value"
-                      style={{ color: summary ? getSurgeColor(summary.max_point_surge) : undefined }}
-                    >
-                      {summary ? `${summary.max_point_surge.toFixed(2)}x` : '—'}
-                    </span>
-                  </div>
-                  <div className="kpi-chip">
-                    <span className="label">Peak P90 Risk</span>
-                    <span
-                      className="value"
-                      style={{ color: summary ? getSurgeColor(summary.max_p90_surge) : undefined }}
-                    >
-                      {summary ? `${summary.max_p90_surge.toFixed(2)}x` : '—'}
-                    </span>
-                  </div>
-                  <div className="kpi-chip">
-                    <span className="label">Total Captain Deficit</span>
-                    <span
-                      className="value"
-                      style={{
-                        color:
-                          displayedShortage > 0
-                            ? isAfter
-                              ? '#38bdf8'
-                              : '#fb923c'
-                            : 'var(--green)',
-                      }}
-                    >
-                      {displayedShortage != null ? `+${displayedShortage} cap` : '—'}
-                    </span>
-                  </div>
-                  <div className="kpi-chip">
-                    <span className="label">High-Risk Zones</span>
-                    <span className="value">{summary ? summary.high_risk_zones : '—'}</span>
-                  </div>
-                </div>
-                <button
-                  className="preset-btn"
-                  style={{ pointerEvents: 'auto', background: 'rgba(17, 24, 39, 0.92)' }}
-                  onClick={() => setRecenterNonce((n) => n + 1)}
-                >
-                  Re-center Map
-                </button>
-              </div>
-
-              <SurgeMap
-                geojson={effectivePayload?.geojson}
-                geojsonCity={effectivePayload?._cityKey}
-                colorMode={colorMode}
-                dispatchMode={dispatchMode}
-                selectedZoneId={selectedZoneId}
-                onSelectZone={handleSelectZone}
-                recenterNonce={recenterNonce}
-                focusTrigger={focusTrigger}
-              />
-
-              <div className="legend-box">
-                <div style={{ fontWeight: 700 }}>
-                  Surge Multiplier ({colorMode === 'p90' ? 'P90' : 'Point'} •{' '}
-                  {isAfter ? 'After Dispatch' : 'Before Dispatch'})
-                </div>
-                <div className="legend-bar" />
-                <div className="legend-labels">
-                  <span>1.0x</span>
-                  <span>1.3x</span>
-                  <span>1.5x</span>
-                  <span>1.75x</span>
-                  <span>2.0x+</span>
-                </div>
-              </div>
-            </section>
-
-            <DemandTimeline
-              forecast={forecast}
-              loading={forecastLoading}
-              zoneName={selectedZone?.zone_name}
-            />
-          </div>
-
-          <aside className="inspector">
-            {/* Search any Ward / Zone */}
-            <div className="card search-wrap">
-              <h3 className="card-title">
+            {/* Search */}
+            <div className="control-block">
+              <h3 className="control-block-title">
                 <span>Search {city === 'nyc' ? 'NYC Zone' : 'Indore Ward'}</span>
                 <span>{effectivePayload?.zones?.length || 0} total</span>
               </h3>
@@ -858,8 +736,8 @@ export default function App() {
                   className="search-input"
                   placeholder={
                     city === 'nyc'
-                      ? 'Search zone name, #ID, or borough (e.g. JFK, Midtown)...'
-                      : 'Search ward name or #number (e.g. Vijay Nagar, Rajwada, 61)...'
+                      ? 'Search zone name, #ID, or borough...'
+                      : 'Search ward name or #number...'
                   }
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -919,320 +797,237 @@ export default function App() {
                 </div>
               )}
             </div>
+          </aside>
 
-            {/* #7 Confidence & Risk Indicators + Ward Overview */}
-            <div className="card">
-              <h3 className="card-title">
-                <span>Zone Inspection &amp; Uncertainty</span>
-                {selectedZone && (
-                  <span className={`badge tier-${selDisplayRiskTier || 'Low'}`}>
-                    {selDisplayRiskTier || 'Low'} Risk
-                  </span>
-                )}
-              </h3>
-
-              {selectedZone ? (
-                <>
-                  <div style={{ fontSize: 18, fontWeight: 700 }}>{selectedZone.zone_name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
-                    {city === 'nyc' ? `Zone #${selectedZone.zone_id}` : `Ward #${selectedZone.zone_id}`} •{' '}
-                    {selectedZone.borough}
-                  </div>
-
-                  <div className="tag-row">
-                    {(selectedZone.poi_tags || []).map((tag) => (
-                      <span
-                        key={tag}
-                        className="tag"
-                        style={{
-                          background: 'rgba(249, 115, 22, 0.14)',
-                          color: '#fb923c',
-                          borderColor: 'rgba(249, 115, 22, 0.35)',
-                        }}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {selectedZone.is_commercial_core === 1 && (
-                      <span className="tag">Commercial Core</span>
-                    )}
-                    {selectedZone.is_transit_hub === 1 && (
-                      <span className="tag">Transit Hub</span>
-                    )}
-                    <span className="tag">{selectedZone.uncertainty_level}</span>
-                  </div>
-
-                  <div className="metric-grid" style={{ marginTop: 12 }}>
-                    <div className="metric-box">
-                      <div className="m-label">
-                        Predicted Surge {isAfter ? '(Post)' : ''}
-                      </div>
-                      <div
-                        className="m-value"
-                        style={{ color: getSurgeColor(selDisplaySurge || 1.0) }}
-                      >
-                        {(selDisplaySurge || 1.0).toFixed(2)}x
-                      </div>
-                    </div>
-                    <div className="metric-box">
-                      <div className="m-label">
-                        Calibrated Interval ({selectedZone.interval_calibrated_coverage || 79}% cov)
-                      </div>
-                      <div className="m-value" style={{ fontSize: 15, color: 'var(--accent)' }}>
-                        {Number(selectedZone.interval_low || 1.0).toFixed(2)}x–
-                        {Number(selectedZone.interval_high || 1.0).toFixed(2)}x
-                      </div>
-                    </div>
-                    <div className="metric-box">
-                      <div className="m-label">More Captains Required Here</div>
-                      <div
-                        className="m-value"
-                        style={{
-                          fontSize: 17,
-                          color: selDeficit > 0 ? '#fb923c' : 'var(--green)',
-                        }}
-                      >
-                        {selDeficit > 0 ? `+${selDeficit} captains` : '0 (Balanced)'}
-                      </div>
-                    </div>
-                    <div className="metric-box">
-                      <div className="m-label">Fleet Supply / Target</div>
-                      <div className="m-value" style={{ fontSize: 16 }}>
-                        {selBaseFleet} / {selRequiredTotal}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="directive-box" style={{ marginTop: 10 }}>
-                    <div className="directive-row">
-                      <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                        Ward Dispatch Directive
-                      </span>
-                      <span className={`ops-badge ops-${selectedZone.ops_action || 'NORMAL'}`}>
-                        {selectedZone.ops_action || 'NORMAL'}
-                      </span>
-                    </div>
-                    <div className="directive-row">
-                      <span style={{ color: 'var(--muted)' }}>Pull Captains From</span>
-                      <b>
-                        {selectedZone.rebalance_from_ward
-                          ? `${selectedZone.rebalance_from_ward.zone_name} (${Number(
-                              selectedZone.rebalance_from_ward.point_surge
-                            ).toFixed(2)}x)`
-                          : '—'}
-                      </b>
-                    </div>
-                    {isAfter && (selectedZone.drivers_received > 0 || selectedZone.drivers_sent > 0) && (
-                      <div className="directive-row">
-                        <span style={{ color: 'var(--muted)' }}>Allocation Effect</span>
-                        <b style={{ color: selectedZone.drivers_received > 0 ? 'var(--green)' : '#38bdf8' }}>
-                          {selectedZone.drivers_received > 0
-                            ? `+${selectedZone.drivers_received} captains moved into ward`
-                            : `${selectedZone.drivers_sent} surplus captains sent out`}
-                        </b>
-                      </div>
-                    )}
-                    <div className="directive-msg">{selectedZone.recommended_incentive}</div>
-                  </div>
-
-                  <div
-                    style={{
-                      marginTop: 8,
-                      fontSize: 11,
-                      color: 'var(--muted)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <span>Interval width: ±{(selectedZone.interval_width / 2).toFixed(2)}x</span>
-                    <span>Freshness: {freshness?.weather_updated_at || 'Live'}</span>
-                  </div>
-
-                  {/* #2 AI Explainability Panel */}
-                  <div className="directive-box">
-                    <div className="directive-row">
-                      <span
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 700,
-                          color: 'var(--accent)',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Why is {selectedZone.zone_name} {selDisplayRiskTier} Risk?
-                      </span>
-                      <span style={{ fontSize: 11, color: 'var(--muted)' }}>
-                        Base: {selectedZone.shap_base != null ? `${selectedZone.shap_base.toFixed(2)}x` : '1.02x'}
-                      </span>
-                    </div>
-
-                    <div className="why-list">
-                      {(selectedZone.why_factors || []).map((wf) => (
-                        <div key={wf.factor} className="why-row">
-                          <span style={{ color: '#e2e8f0', fontWeight: 600 }}>{wf.factor}</span>
-                          <span
-                            style={{
-                              fontSize: 10.5,
-                              color:
-                                wf.impact >= 0.14
-                                  ? '#f87171'
-                                  : wf.impact >= 0.05
-                                    ? '#fbbf24'
-                                    : wf.impact <= -0.04
-                                      ? '#34d399'
-                                      : '#94a3b8',
-                              fontWeight: 700,
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {wf.status} ({wf.impact >= 0 ? '+' : ''}
-                            {wf.impact.toFixed(2)}x)
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--muted)' }}>
-                      WHY LIGHTGBM PREDICTED THIS (FEATURE CONTRIBUTIONS)
-                    </div>
-                    <div className="shap-list">
-                      {(selectedZone.top_4_contribs || []).map((item) => {
-                        const maxAbs = Math.max(
-                          0.05,
-                          ...(selectedZone.top_4_contribs || []).map((s) => Math.abs(s.shap))
-                        )
-                        const pct = Math.min(100, (Math.abs(item.shap) / maxAbs) * 100)
-                        const isPos = item.shap >= 0
-                        return (
-                          <div key={item.label} className="shap-row">
-                            <div style={{ minWidth: 0 }}>
-                              <span className="shap-fname" title={item.label}>
-                                {item.label}
-                              </span>
-                            </div>
-                            <div className="shap-bar-track">
-                              <div
-                                className={`shap-bar-fill ${isPos ? 'pos' : 'neg'}`}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <span
-                              className="shap-val"
-                              style={{ color: isPos ? '#fb923c' : '#34d399' }}
-                            >
-                              {isPos ? '+' : ''}
-                              {item.shap.toFixed(3)}x
-                            </span>
-                          </div>
-                        )
-                      })}
-                    </div>
-
-                    <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--muted)', marginTop: 4 }}>
-                      RAW FEATURE TREESHAP (TOP 6)
-                    </div>
-                    <div className="shap-list">
-                      {(selectedZone.top_shap || []).map((item) => {
-                        const maxAbs = Math.max(
-                          0.05,
-                          ...(selectedZone.top_shap || []).map((s) => Math.abs(s.shap))
-                        )
-                        const pct = Math.min(100, (Math.abs(item.shap) / maxAbs) * 100)
-                        const isPos = item.shap >= 0
-                        return (
-                          <div key={item.feature} className="shap-row">
-                            <div style={{ minWidth: 0 }}>
-                              <span className="shap-fname" title={item.feature}>
-                                {item.feature}
-                              </span>
-                              <span className="shap-fval">val={item.value}</span>
-                            </div>
-                            <div className="shap-bar-track">
-                              <div
-                                className={`shap-bar-fill ${isPos ? 'pos' : 'neg'}`}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <span
-                              className="shap-val"
-                              style={{ color: isPos ? '#fb923c' : '#34d399' }}
-                            >
-                              {isPos ? '+' : ''}
-                              {item.shap.toFixed(3)}
-                            </span>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div style={{ color: 'var(--muted)', fontSize: 13 }}>
-                  Click any polygon on the map to inspect AI Explainability &amp; Uncertainty.
-                </div>
-              )}
+          <div className="main-content">
+            {/* Row 1: KPI Summary Strip */}
+            <div className="kpi-strip">
+              <div className="kpi-card">
+                <span className="label">Mean Surge ({isAfter ? 'After' : 'Before'})</span>
+                <span className="value">
+                  {displayedMeanSurge != null ? `${displayedMeanSurge.toFixed(2)}x` : '—'}
+                </span>
+              </div>
+              <div className="kpi-card">
+                <span className="label">Peak Point Surge</span>
+                <span
+                  className="value"
+                  style={{ color: summary ? getSurgeColor(summary.max_point_surge) : undefined }}
+                >
+                  {summary ? `${summary.max_point_surge.toFixed(2)}x` : '—'}
+                </span>
+              </div>
+              <div className="kpi-card">
+                <span className="label">Peak P90 Risk</span>
+                <span
+                  className="value"
+                  style={{ color: summary ? getSurgeColor(summary.max_p90_surge) : undefined }}
+                >
+                  {summary ? `${summary.max_p90_surge.toFixed(2)}x` : '—'}
+                </span>
+              </div>
+              <div className="kpi-card">
+                <span className="label">Total Captain Deficit</span>
+                <span
+                  className="value"
+                  style={{
+                    color:
+                      displayedShortage > 0
+                        ? isAfter
+                          ? '#38bdf8'
+                          : '#fb923c'
+                        : 'var(--green)',
+                  }}
+                >
+                  {displayedShortage != null ? `+${displayedShortage} cap` : '—'}
+                </span>
+              </div>
             </div>
 
-            {/* #3 Driver Redistribution Simulation Card */}
-            {redistr && (
-              <div className="card">
-                <h3 className="card-title">
-                  <span>Driver Redistribution Simulation</span>
-                  <span className={`ops-badge ${isAfter ? 'ops-NORMAL' : 'ops-HEATMAP_NUDGE'}`}>
-                    {isAfter ? 'AFTER DISPATCH' : 'BEFORE DISPATCH'}
-                  </span>
-                </h3>
-                <div className="directive-box" style={{ marginTop: 0 }}>
-                  <div className="directive-row">
-                    <span style={{ color: 'var(--muted)' }}>Shortage Before Allocation</span>
-                    <b style={{ color: '#fb923c' }}>+{redistr.before.shortage} drivers</b>
+            {/* Row 2: Map + Inspector Grid */}
+            <div className="map-inspector-grid">
+              <div className="map-container">
+                <button
+                  className="preset-btn"
+                  style={{ position: 'absolute', top: 10, right: 10, zIndex: 1000, pointerEvents: 'auto', background: 'rgba(17, 24, 39, 0.92)' }}
+                  onClick={() => setRecenterNonce((n) => n + 1)}
+                >
+                  Re-center Map
+                </button>
+                <SurgeMap
+                  geojson={effectivePayload?.geojson}
+                  geojsonCity={effectivePayload?._cityKey}
+                  colorMode={colorMode}
+                  dispatchMode={dispatchMode}
+                  selectedZoneId={selectedZoneId}
+                  onSelectZone={handleSelectZone}
+                  recenterNonce={recenterNonce}
+                  focusTrigger={focusTrigger}
+                />
+                <div className="legend-box">
+                  <div style={{ fontWeight: 700 }}>
+                    Surge Multiplier ({colorMode === 'p90' ? 'P90' : 'Point'} •{' '}
+                    {isAfter ? 'After Dispatch' : 'Before Dispatch'})
                   </div>
-                  <div className="directive-row">
-                    <span style={{ color: 'var(--muted)' }}>Drivers Moved Between Wards</span>
-                    <b style={{ color: 'var(--accent)' }}>{redistr.after.drivers_moved} drivers</b>
-                  </div>
-                  <div className="directive-row">
-                    <span style={{ color: 'var(--muted)' }}>Expected Shortage After</span>
-                    <b style={{ color: redistr.after.shortage === 0 ? 'var(--green)' : '#fbbf24' }}>
-                      +{redistr.after.shortage} drivers
-                    </b>
-                  </div>
-                  <div className="directive-row">
-                    <span style={{ color: 'var(--muted)' }}>Estimated Demand Coverage</span>
-                    <b>
-                      {redistr.before.demand_coverage_pct}% →{' '}
-                      <span style={{ color: 'var(--green)' }}>
-                        {redistr.after.demand_coverage_pct}%
-                      </span>
-                    </b>
-                  </div>
-                  <div className="directive-row">
-                    <span style={{ color: 'var(--muted)' }}>Redistribution Distance / Cost</span>
-                    <b>
-                      {redistr.after.total_distance_km} km • {redistr.currency}
-                      {redistr.after.total_cost.toLocaleString()}
-                    </b>
+                  <div className="legend-bar" />
+                  <div className="legend-labels">
+                    <span>1.0x</span>
+                    <span>1.3x</span>
+                    <span>1.5x</span>
+                    <span>1.75x</span>
+                    <span>2.0x+</span>
                   </div>
                 </div>
+              </div>
 
-                {(redistr.transfers || []).length > 0 && (
-                  <div className="transfer-list">
-                    {redistr.transfers.slice(0, 5).map((t, i) => (
-                      <div key={i} className="transfer-row">
-                        <span>
-                          {t.from_name} → <b>{t.to_name}</b>
+              <div className="inspector-card">
+                <h3 className="card-title">
+                  <span>Selected Zone</span>
+                  {selectedZone && (
+                    <span className={`badge tier-${selDisplayRiskTier || 'Low'}`}>
+                      {selDisplayRiskTier || 'Low'} Risk
+                    </span>
+                  )}
+                </h3>
+
+                {selectedZone ? (
+                  <>
+                    <div style={{ fontSize: 18, fontWeight: 700 }}>{selectedZone.zone_name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                      {city === 'nyc' ? `Zone #${selectedZone.zone_id}` : `Ward #${selectedZone.zone_id}`} •{' '}
+                      {selectedZone.borough}
+                    </div>
+
+                    <div className="metric-grid" style={{ marginTop: 12 }}>
+                      <div className="metric-box">
+                        <div className="m-label">
+                          Predicted Surge {isAfter ? '(Post)' : ''}
+                        </div>
+                        <div
+                          className="m-value"
+                          style={{ color: getSurgeColor(selDisplaySurge || 1.0) }}
+                        >
+                          {(selDisplaySurge || 1.0).toFixed(2)}x
+                        </div>
+                      </div>
+                      <div className="metric-box">
+                        <div className="m-label">
+                          Calibrated Interval ({selectedZone.interval_calibrated_coverage || 79}% cov)
+                        </div>
+                        <div className="m-value" style={{ fontSize: 15, color: 'var(--accent)' }}>
+                          {Number(selectedZone.interval_low || 1.0).toFixed(2)}x–
+                          {Number(selectedZone.interval_high || 1.0).toFixed(2)}x
+                        </div>
+                      </div>
+                      <div className="metric-box">
+                        <div className="m-label">More Captains Required Here</div>
+                        <div
+                          className="m-value"
+                          style={{
+                            fontSize: 17,
+                            color: selDeficit > 0 ? '#fb923c' : 'var(--green)',
+                          }}
+                        >
+                          {selDeficit > 0 ? `+${selDeficit} captains` : '0 (Balanced)'}
+                        </div>
+                      </div>
+                      <div className="metric-box">
+                        <div className="m-label">Fleet Supply / Target</div>
+                        <div className="m-value" style={{ fontSize: 16 }}>
+                          {selBaseFleet} / {selRequiredTotal}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="directive-box" style={{ marginTop: 10 }}>
+                      <div className="directive-row">
+                        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>
+                          Ward Dispatch Directive
                         </span>
-                        <span style={{ color: 'var(--accent)', whiteSpace: 'nowrap' }}>
-                          +{t.drivers_moved} ({t.distance_km}km)
+                        <span className={`ops-badge ops-${selectedZone.ops_action || 'NORMAL'}`}>
+                          {selectedZone.ops_action || 'NORMAL'}
                         </span>
                       </div>
-                    ))}
+                      <div className="directive-msg">{selectedZone.recommended_incentive}</div>
+                    </div>
+
+                    {/* Compact why factors */}
+                    <div className="directive-box" style={{ marginTop: 10 }}>
+                      <div className="directive-row">
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 700,
+                            color: 'var(--accent)',
+                            textTransform: 'uppercase',
+                          }}
+                        >
+                          Why {selDisplayRiskTier} Risk?
+                        </span>
+                      </div>
+                      <div className="why-list">
+                        {(selectedZone.why_factors || []).slice(0, 3).map((wf) => (
+                          <div key={wf.factor} className="why-row">
+                            <span style={{ color: '#e2e8f0', fontWeight: 600 }}>{wf.factor}</span>
+                            <span
+                              style={{
+                                fontSize: 10.5,
+                                color:
+                                  wf.impact >= 0.14
+                                    ? '#f87171'
+                                    : wf.impact >= 0.05
+                                      ? '#fbbf24'
+                                      : wf.impact <= -0.04
+                                        ? '#34d399'
+                                        : '#94a3b8',
+                                fontWeight: 700,
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {wf.status} ({wf.impact >= 0 ? '+' : ''}
+                              {wf.impact.toFixed(2)}x)
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div style={{ color: 'var(--muted)', fontSize: 13 }}>
+                    Click any polygon on the map to inspect zone details.
                   </div>
                 )}
               </div>
-            )}
+            </div>
 
-            {/* Top Surge Hotspots + Dispatch Nudge */}
+            {/* Row 3: Full-width forecast chart section */}
+            <div className="chart-section">
+              <div className="horizon-cards-new">
+                <div className="kpi-card">
+                  <span className="label">High-Risk Zones</span>
+                  <span className="value">{summary ? summary.high_risk_zones : '—'}</span>
+                </div>
+                <div className="kpi-card">
+                  <span className="label">Active Incentive Zones</span>
+                  <span className="value">{summary ? summary.active_incentive_zones : '—'}</span>
+                </div>
+                <div className="kpi-card">
+                  <span className="label">Demand Coverage</span>
+                  <span className="value">{displayedCoverage != null ? `${displayedCoverage.toFixed(1)}%` : '—'}</span>
+                </div>
+                <div className="kpi-card">
+                  <span className="label">Top Surge Zone</span>
+                  <span className="value">{summary?.top_surge_zones?.[0]?.zone_name || '—'}</span>
+                </div>
+              </div>
+              <DemandTimeline
+                forecast={forecast}
+                loading={forecastLoading}
+                zoneName={selectedZone?.zone_name}
+              />
+            </div>
+
+            {/* Top Surge Hotspots */}
             <div className="card">
               <h3 className="card-title">
                 <span>Top Surge Hotspots</span>
@@ -1295,7 +1090,66 @@ export default function App() {
                 })}
               </div>
             </div>
-          </aside>
+
+            {/* Driver Redistribution Simulation */}
+            {redistr && (
+              <div className="card">
+                <h3 className="card-title">
+                  <span>Driver Redistribution Simulation</span>
+                  <span className={`ops-badge ${isAfter ? 'ops-NORMAL' : 'ops-HEATMAP_NUDGE'}`}>
+                    {isAfter ? 'AFTER DISPATCH' : 'BEFORE DISPATCH'}
+                  </span>
+                </h3>
+                <div className="directive-box" style={{ marginTop: 0 }}>
+                  <div className="directive-row">
+                    <span style={{ color: 'var(--muted)' }}>Shortage Before Allocation</span>
+                    <b style={{ color: '#fb923c' }}>+{redistr.before.shortage} drivers</b>
+                  </div>
+                  <div className="directive-row">
+                    <span style={{ color: 'var(--muted)' }}>Drivers Moved Between Wards</span>
+                    <b style={{ color: 'var(--accent)' }}>{redistr.after.drivers_moved} drivers</b>
+                  </div>
+                  <div className="directive-row">
+                    <span style={{ color: 'var(--muted)' }}>Expected Shortage After</span>
+                    <b style={{ color: redistr.after.shortage === 0 ? 'var(--green)' : '#fbbf24' }}>
+                      +{redistr.after.shortage} drivers
+                    </b>
+                  </div>
+                  <div className="directive-row">
+                    <span style={{ color: 'var(--muted)' }}>Estimated Demand Coverage</span>
+                    <b>
+                      {redistr.before.demand_coverage_pct}% →{' '}
+                      <span style={{ color: 'var(--green)' }}>
+                        {redistr.after.demand_coverage_pct}%
+                      </span>
+                    </b>
+                  </div>
+                  <div className="directive-row">
+                    <span style={{ color: 'var(--muted)' }}>Redistribution Distance / Cost</span>
+                    <b>
+                      {redistr.after.total_distance_km} km • {redistr.currency}
+                      {redistr.after.total_cost.toLocaleString()}
+                    </b>
+                  </div>
+                </div>
+
+                {(redistr.transfers || []).length > 0 && (
+                  <div className="transfer-list">
+                    {redistr.transfers.slice(0, 5).map((t, i) => (
+                      <div key={i} className="transfer-row">
+                        <span>
+                          {t.from_name} → <b>{t.to_name}</b>
+                        </span>
+                        <span style={{ color: 'var(--accent)', whiteSpace: 'nowrap' }}>
+                          +{t.drivers_moved} ({t.distance_km}km)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </main>
       )}
     </div>
